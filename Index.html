@@ -322,7 +322,46 @@
   #viewNew .card,#viewList .card{border-radius:14px}
   .btn{font-family:var(--fh);font-size:18px}
   .btn.primary{background:var(--navy)}
-  @media (min-width:760px){ main{max-width:680px} .turno{grid-template-columns:1fr 1fr;border-radius:0 0 16px 16px} }
+  /* ===== Tableta y PC: el contenido usa el ancho, en dos columnas ===== */
+  @media (min-width:700px){
+    :root{ --pad:max(24px, calc((100vw - 1120px) / 2)); }
+    header{padding-left:var(--pad);padding-right:var(--pad);min-height:64px}
+    header h1{font-size:23px}
+    .ctx{padding-left:var(--pad);padding-right:var(--pad)}
+    .ctx button{flex:0 1 320px}
+    main{max-width:none;padding:20px var(--pad) 28px}
+    #viewNew,#viewList{max-width:760px;padding-left:24px;padding-right:24px}
+    .actbar{padding-left:var(--pad);padding-right:var(--pad)}
+    .actbar span{font-size:17px}
+    .actbar button{min-width:220px}
+    .toast{left:auto;right:var(--pad);max-width:420px}
+    .sheet{align-items:center;padding:24px}
+    .sheetIn{max-width:720px;max-height:80vh;border-radius:18px}
+    .sheetList{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .histScroll{padding:0 var(--pad) 24px}
+    .histTop{padding-left:var(--pad);padding-right:var(--pad)}
+    #histEstado{padding-left:var(--pad)!important}
+    .fotoPrev{max-height:420px;object-fit:contain;background:var(--steel)}
+    #viewHome .turno{margin:0 calc(-1 * var(--pad));padding:6px var(--pad) 20px;grid-template-columns:1fr 1fr}
+  }
+  @media (min-width:960px){
+    #viewHome:not(.hidden){display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);gap:0 28px;align-items:start;padding-top:24px}
+    #viewHome .turno{grid-row:1 / span 3;margin:0;border-radius:16px;padding:22px 20px;position:sticky;top:20px}
+    #viewHome .aviso{grid-column:2;margin:0 0 10px}
+    #viewHome .ctrls{grid-column:2;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    #viewHome .ctrls li+li{border-top:0}
+    #viewHome .ctrls li{border-bottom:1px solid var(--rule)}
+    #viewHome .ctrls li:nth-child(odd){border-right:1px solid var(--rule)}
+    #viewHome .ctrls li:last-child{grid-column:1 / -1;border-right:0;border-bottom:0}
+    #viewHome .lnk.adm{grid-column:2;justify-self:start;margin:14px 0 0}
+    main.mod:not(.hidden),#viewCfg #admForm:not(.hidden){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+    main.mod .blk,#admForm .blk{margin:0}
+    main.mod .blk.hist{grid-column:1 / -1}
+    #viewCurv .blk:first-child{grid-row:span 2}
+    #viewYodo .blk:first-child{grid-row:span 2}
+    #admForm .btn{grid-column:1 / -1;justify-self:end;width:auto;padding:14px 32px}
+    #admLogin{max-width:460px}
+  }
   #viewNew label,#viewList label,#cfg label{text-transform:none;letter-spacing:0;font:600 14px var(--fb);color:var(--mut)}
   #viewNew .card,#viewList .card{border-color:var(--rule)}
 </style>
