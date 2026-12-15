@@ -364,6 +364,64 @@
   }
   #viewNew label,#viewList label,#cfg label{text-transform:none;letter-spacing:0;font:600 14px var(--fb);color:var(--mut)}
   #viewNew .card,#viewList .card{border-color:var(--rule)}
+  /* ===== Guías gráficas ===== */
+  .ico{display:inline-flex;flex:none;width:26px;height:26px;color:var(--navy-2)}
+  .ico svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+  @media (prefers-color-scheme: dark){ .ico{color:var(--sel)} }
+  .ctrls .ico{width:30px;height:30px}
+  .ico.lab{width:20px;height:20px;vertical-align:-5px;margin-right:6px}
+  .cats button{display:flex;align-items:center;justify-content:center;gap:8px}
+  .cats button .ico{width:22px;height:22px;color:inherit}
+  .ico.sent{width:34px;height:16px;margin-right:6px;vertical-align:middle;color:inherit}
+  #cSent button{display:flex;align-items:center;justify-content:center}
+  .guia{margin:4px 0 14px;padding:8px 6px;border-radius:12px;background:var(--steel);transition:box-shadow .2s}
+  .guia.activa{box-shadow:inset 0 0 0 2px var(--sel)}
+  .guia svg{display:block;width:100%;height:auto;max-height:190px}
+  .guia text{font:600 11.5px var(--fh);fill:var(--mut)}
+  .guia .tv{font:700 13px var(--fh);fill:var(--ink)}
+  .guia .tv.ok{fill:var(--sig-ok)} .guia .tv.bad{fill:var(--sig-bad)}
+  .guia .liner{fill:#B9895A;stroke:#8A6038;stroke-width:.8}
+  .guia .onda{fill:none;stroke:#B9895A;stroke-width:2.2}
+  .guia .flecha,.guia .avance{fill:none;stroke:var(--mut);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .guia .avance{stroke-dasharray:5 4}
+  .guia .hoja{fill:#E4C9A3;stroke:#B9895A;stroke-width:1.2}
+  .guia .borde{stroke:transparent;stroke-width:4}
+  .guia .pto{fill:var(--surf);stroke:var(--navy-2);stroke-width:2}
+  .guia .ic{fill:none;stroke:var(--mut);stroke-width:1.4;stroke-linecap:round}
+  .guia .icf{fill:var(--mut)}
+  .guia .bob{fill:none;stroke:#8A6038;stroke-width:1.6}
+  .guia .bobCara{fill:#E4C9A3;stroke:#8A6038;stroke-width:1.6}
+  .guia .guiaL{stroke:var(--rule);stroke-width:1.2;stroke-dasharray:3 3}
+  .guia .tag{fill:var(--navy)} .guia .tagT{fill:#fff;font:700 12px var(--fh)}
+  .guia .mesa{fill:var(--rule)}
+  .guia .lamC{fill:none;stroke:#B9895A;stroke-width:5;stroke-linecap:round}
+  @media (prefers-color-scheme: dark){ .guia .hoja,.guia .bobCara{fill:#5A4630} .guia .liner{fill:#8A6038} }
+  /* parte resaltada: la casilla que se está llenando */
+  .guia .hl{--hc:var(--sel)}
+  .guia .liner.hl{fill:var(--sel);stroke:var(--sel)}
+  .guia text.hl:not(.tv),.guia .hl text:not(.tv){fill:var(--sel)!important;font-weight:700}
+  .guia .tv.hl{text-decoration:underline;text-decoration-color:var(--sel)}
+  .guia .hl .borde{stroke:var(--sel)}
+  .guia .hl .pto{fill:var(--sel);stroke:var(--sel)}
+  .guia .hl .flecha,.guia .flecha.hl{stroke:var(--sel);stroke-width:2.4}
+  .guia .hl .guiaL{stroke:var(--sel);stroke-dasharray:none}
+  .guia .hl .ic{stroke:var(--sel)} .guia .hl .icf{fill:var(--sel)}
+  .in.row .lec:empty{display:none}
+  .in.row .rb:empty+.lec:empty{display:none}
+  .stack{gap:12px}
+  /* rol */
+  .tf.rol select{font-size:19px}
+  .rolVacio{margin:16px 0 0;padding:18px 16px;border:2px dashed var(--rule);border-radius:14px;color:var(--mut);font:600 17px var(--fh);text-align:center}
+  .rolVacio.hidden{display:none}
+  .ctrls li.hidden{display:none}
+  @media (min-width:700px){ .turno .tf.rol{grid-column:1 / -1} }
+  @media (min-width:960px){
+    #viewHome .ctrls{gap:1px;background:var(--rule)}
+    #viewHome .ctrls li{background:var(--surf);border:0!important}
+    #viewHome .ctrls li:last-child{grid-column:auto}
+    #viewHome .ctrls li.ancho{grid-column:1 / -1}
+    #viewHome .rolVacio{grid-column:2;margin:0}
+  }
 </style>
 </head>
 <body>
@@ -386,6 +444,19 @@
 
 <main id="viewHome">
   <section class="turno">
+    <div class="tf rol">
+      <label for="rolHome">Rol</label>
+      <select id="rolHome">
+        <option value="">Elige tu puesto…</option>
+        <option value="decc">Operador Decc</option>
+        <option value="stacker">Operador Stacker</option>
+        <option value="cab1">Operador Cabezal 1</option>
+        <option value="cab2">Operador Cabezal 2</option>
+        <option value="torre">Operador Triple Torre</option>
+        <option value="cocina">Operador Cocina de gomas</option>
+        <option value="sup">Supervisor / Calidad (todos)</option>
+      </select>
+    </div>
     <div class="tf">
       <label for="opHome">Operador</label>
       <select id="opHome"></select>
@@ -397,6 +468,7 @@
     </div>
   </section>
   <p class="aviso" id="homeEstado" role="status"></p>
+  <p class="rolVacio" id="rolVacio">Elige tu rol arriba para ver los controles de tu puesto.</p>
   <ul class="ctrls">
     <li><button data-mod="lam"><span class="sq" data-sq="lam"></span><span class="tx"><b>Calibre y humedad de lámina</b><small data-ult="lam"></small></span><span class="pend" data-pend="lam"></span></button></li>
     <li><button data-mod="hum"><span class="sq" data-sq="hum"></span><span class="tx"><b>Humedad de bobinas</b><small data-ult="hum"></small></span><span class="pend" data-pend="hum"></span></button></li>
@@ -413,6 +485,7 @@
   <section class="blk">
     <h2>Papeles</h2>
     <p class="nota" id="lamOnda"></p>
+    <figure class="guia" id="gLam"><div id="gLamCorte"></div></figure>
     <div class="flsel hidden" id="lamFlautaSel"><span>Flauta</span><div class="seg" id="lamFlauta"><button type="button" data-v="B">B</button><button type="button" data-v="C">C</button><button type="button" data-v="E">E</button><button type="button" data-v="BC">BC</button><button type="button" data-v="BE">BE</button></div></div>
     <div class="grid3" id="lamLiners">
       <div class="in"><label for="lamL1">Liner 1</label><div class="unit"><input id="lamL1" inputmode="decimal" autocomplete="off" placeholder="0,000"><span>mm</span></div></div>
@@ -423,6 +496,7 @@
   </section>
   <section class="blk">
     <h2>Calibre real de la lámina</h2>
+    <figure class="guia"><div id="gLamCal"></div></figure>
     <div class="grid2">
       <div class="in"><label for="lamRLM">Lado mando</label><div class="unit"><input id="lamRLM" inputmode="decimal" autocomplete="off" placeholder="0,00"><span>mm</span></div><div class="rb" data-rb="lamPLM"></div><small class="lec" data-lec="lamPLM"></small></div>
       <div class="in"><label for="lamRLT">Lado transmisión</label><div class="unit"><input id="lamRLT" inputmode="decimal" autocomplete="off" placeholder="0,00"><span>mm</span></div><div class="rb" data-rb="lamPLT"></div><small class="lec" data-lec="lamPLT"></small></div>
@@ -430,6 +504,7 @@
   </section>
   <section class="blk">
     <h2>Humedad de la lámina</h2>
+    <figure class="guia"><div id="gLamHum"></div></figure>
     <div class="grid2">
       <div class="in"><label for="lamHLM">Lado mando</label><div class="unit"><input id="lamHLM" inputmode="decimal" autocomplete="off"><span>%</span></div><div class="rb" data-rb="lamHLM"></div><small class="lec" data-lec="lamHLM"></small></div>
       <div class="in"><label for="lamHLT">Lado transmisión</label><div class="unit"><input id="lamHLT" inputmode="decimal" autocomplete="off"><span>%</span></div><div class="rb" data-rb="lamHLT"></div><small class="lec" data-lec="lamHLT"></small></div>
@@ -447,11 +522,13 @@
 
 <main id="viewHum" class="hidden mod" data-mod="hum">
   <section class="blk">
+    <div class="in" style="margin-bottom:16px"><label for="humLote">Lote de la bobina</label><input id="humLote" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Escribe el nombre del lote"></div>
     <h2>Empalmador</h2>
     <div class="seg big" id="humEmp"><button type="button" data-e="1">1</button><button type="button" data-e="2">2</button><button type="button" data-e="3">3</button><button type="button" data-e="4">4</button><button type="button" data-e="5">5</button></div>
   </section>
   <section class="blk">
     <h2>Humedad de la bobina</h2>
+    <figure class="guia" id="gHum"></figure>
     <div class="grid2">
       <div class="in"><label for="humLM">Lado mando</label><div class="unit"><input id="humLM" inputmode="decimal" autocomplete="off"><span>%</span></div><div class="rb" data-rb="humLM"></div><small class="lec" data-lec="humLM"></small></div>
       <div class="in"><label for="humLT">Lado transmisión</label><div class="unit"><input id="humLT" inputmode="decimal" autocomplete="off"><span>%</span></div><div class="rb" data-rb="humLT"></div><small class="lec" data-lec="humLT"></small></div>
@@ -467,6 +544,7 @@
 <main id="viewCurv" class="hidden mod" data-mod="curv">
   <section class="blk">
     <div class="curv" id="curvBox"><span id="curvPct">—</span><small id="curvZona">Ingresa la lectura WF y el largo</small><div class="rb rb3" data-rb="curv"></div></div>
+    <figure class="guia" id="gCurv"></figure>
     <div class="grid2">
       <div class="in"><label for="cWF">Lectura WF</label><div class="step"><button type="button" data-step="cWF" data-d="-0.5" aria-label="Bajar WF">−</button><input id="cWF" inputmode="decimal" autocomplete="off"><button type="button" data-step="cWF" data-d="0.5" aria-label="Subir WF">+</button></div></div>
       <div class="in"><label for="cL">Largo de lámina</label><div class="unit"><input id="cL" inputmode="decimal" autocomplete="off"><span>mm</span></div></div>
@@ -483,13 +561,16 @@
 
 <main id="viewGoma" class="hidden mod" data-mod="goma">
   <section class="blk">
+    <h2>Tanque</h2>
+    <div class="seg big" id="gTanque"><button type="button" data-v="Tanque 1">Tanque 1</button><button type="button" data-v="Tanque 2">Tanque 2</button></div>
+  </section>
+  <section class="blk">
     <h2>Medición en la cocina</h2>
     <div class="stack">
       <div class="in row"><label for="gTemp">Temperatura</label><div class="unit"><input id="gTemp" inputmode="decimal" autocomplete="off"><span>°C</span></div><div class="rb" data-rb="gTemp"></div><small class="lec" data-lec="gTemp"></small></div>
       <div class="in row"><label for="gVisc">Viscosidad</label><div class="unit"><input id="gVisc" inputmode="decimal" autocomplete="off"><span>s</span></div><div class="rb" data-rb="gVisc"></div><small class="lec" data-lec="gVisc"></small></div>
       <div class="in row"><label for="gGel">Punto gel</label><div class="unit"><input id="gGel" inputmode="decimal" autocomplete="off"><span>°C</span></div><div class="rb" data-rb="gGel"></div><small class="lec" data-lec="gGel"></small></div>
     </div>
-    <div class="in" style="margin-top:14px"><label for="gLote">Batch u observación (opcional)</label><input id="gLote" autocomplete="off" placeholder="Ej.: batch 3"></div>
   </section>
   <section class="blk hist"><h2>En este celular</h2><div data-lista></div><button class="lnk" data-hist>Ver historial de la base central</button></section>
 </main>
@@ -1622,9 +1703,38 @@ $('homeClave').onclick = () => abrirClaves();
 $('ctxClave').onclick = () => abrirClaves();
 $('ctxOp').onclick = () => irA('home');
 
+/* ---------- Rol: cada puesto ve solo sus controles (anormalidades siempre) ---------- */
+const ROLES = {
+  decc:    { nombre: 'Operador Decc', mods: ['lam'] },
+  stacker: { nombre: 'Operador Stacker', mods: ['curv'] },
+  cab1:    { nombre: 'Operador Cabezal 1', mods: ['hum', 'rec'] },
+  cab2:    { nombre: 'Operador Cabezal 2', mods: ['hum', 'rec'] },
+  torre:   { nombre: 'Operador Triple Torre', mods: ['hum', 'yodo', 'rec'] },
+  cocina:  { nombre: 'Operador Cocina de gomas', mods: ['goma'] },
+  sup:     { nombre: 'Supervisor / Calidad', mods: ['lam', 'hum', 'curv', 'goma', 'yodo', 'rec'] },
+};
+const rolActual = () => ROLES[leerLocal('rol')] ? leerLocal('rol') : '';
+const modsDelRol = () => { const r = rolActual(); return r ? ROLES[r].mods.concat('anom') : []; };
+function pintarRol(){
+  const r = rolActual(), mods = modsDelRol();
+  $('rolHome').value = r;
+  const lis = [...document.querySelectorAll('.ctrls li')];
+  lis.forEach(li => li.classList.toggle('hidden', !mods.includes(li.querySelector('button').dataset.mod)));
+  const vis = lis.filter(li => !li.classList.contains('hidden'));
+  lis.forEach(li => li.classList.remove('ancho')); if (vis.length % 2) vis[vis.length - 1].classList.add('ancho');
+  $('rolVacio').classList.toggle('hidden', !!r);
+  document.querySelector('.ctrls').classList.toggle('hidden', !r);
+  // la clave en corrida solo hace falta si el rol tiene controles por clave
+  const usaClave = mods.some(m => MODS[m] && MODS[m].clave === true);
+  $('homeClave').closest('.tf').classList.toggle('hidden', !!r && !usaClave);
+  if (modActual === 'home') $('hSub').textContent = r ? ROLES[r].nombre : 'Controles del turno';
+}
+$('rolHome').onchange = () => { guardarLocal('rol', $('rolHome').value); pintarRol(); pintarInicio(); };
+
 /* ---------- Navegación: inicio ↔ pruebas (el botón atrás del celular vuelve al inicio) ---------- */
 let modActual = 'home';
 function irA(mod, desdeHistorial){
+  if (mod !== 'home' && mod !== 'cfg' && !modsDelRol().includes(mod)) mod = 'home';
   if (mod !== 'home' && mod !== 'cfg' && !operadorActual()){
     if (modActual !== 'home') irA('home', true);
     $('homeEstado').textContent = 'Primero elige tu nombre en Operador.'; $('opHome').focus(); return;
@@ -1637,15 +1747,16 @@ function irA(mod, desdeHistorial){
   $('ctx').classList.toggle('hidden', !enPrueba || mod === 'rec');
   $('ctxClave').classList.toggle('hidden', !enPrueba || !MODS[mod].clave);
   $('hTit').textContent = mod === 'home' ? 'Calidad CORR2' : MODS[mod].titulo;
-  $('hSub').textContent = mod === 'home' ? 'Controles del turno' : '';
+  $('hSub').textContent = mod === 'home' ? (rolActual() ? ROLES[rolActual()].nombre : 'Controles del turno') : '';
   $('actbar').classList.toggle('hidden', !enPrueba || mod === 'rec');
   if (enPrueba && mod !== 'rec') $('actSave').textContent = MODS[mod].boton;
   pintarContexto();
-  if (mod === 'home'){ $('viewHome').classList.remove('hidden'); prepararOperadorHome(); pintarInicio(); }
+  if (mod === 'home'){ $('viewHome').classList.remove('hidden'); prepararOperadorHome(); pintarRol(); pintarInicio(); }
   else if (mod === 'rec') show('new');
   else {
     vista(mod).classList.remove('hidden');
     if (mod === 'hum') pintarEmpHum();
+    if (mod === 'goma') { const t = leerLocal('tanque'); $('gTanque').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === t)); }
     if (mod === 'lam') prepararLam();
     if (mod !== 'cfg') { pintarLista(mod); evaluar(mod); }
   }
@@ -1689,9 +1800,10 @@ function seg(el, onSel){ el.addEventListener('click', e => { const b = e.target.
 const segVal = el => { const b = el.querySelector('button.on'); return b ? (b.dataset.v || b.dataset.e) : ''; };
 const segReset = el => el.querySelectorAll('button').forEach(b => b.classList.remove('on'));
 seg(enVista('yodo', '[data-res]'), () => evaluar('yodo'));
-seg($('cSent')); seg($('aCat'), () => evaluar('anom')); seg($('lamFlauta'), () => evaluar('lam'));
+seg($('cSent'), () => evaluar('curv'));
+seg($('gTanque'), () => { guardarLocal('tanque', segVal($('gTanque'))); evaluar('goma'); }); seg($('aCat'), () => evaluar('anom')); seg($('lamFlauta'), () => evaluar('lam'));
 function pintarEmpHum(){ const v = leerLocal('empalmador'); $('humEmp').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.e === v)); }
-$('humEmp').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; guardarLocal('empalmador', b.dataset.e); pintarEmpHum(); $('humEmp').classList.remove('falta-campo'); if (typeof pintarEmpalmador === 'function') pintarEmpalmador(); });
+$('humEmp').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; guardarLocal('empalmador', b.dataset.e); pintarEmpHum(); $('humEmp').classList.remove('falta-campo'); evaluar('hum'); if (typeof pintarEmpalmador === 'function') pintarEmpalmador(); });
 
 /* ---------- Calibre y humedad de lámina (mismos campos que Calidad_Lamina_Operador.html → hoja Calidad_Lamina) ---------- */
 function flautaDeClave(c){ const m = String(c || '').toUpperCase().match(/-([BCE]{1,2})$/); return m ? m[1] : ''; }
@@ -1765,17 +1877,18 @@ function resumenBarra(estado, completo){
   const t = { ok: ['ok', 'Todo dentro de rango'], fuera: ['bad', 'Hay valores fuera de rango'], alerta: ['amb', 'Valor en alerta'], OK: ['ok', 'Resultado OK'], 'NO OK': ['bad', 'Resultado NO OK'] }[estado];
   s.textContent = t ? t[1] : 'Listo para guardar'; s.className = t ? t[0] : '';
 }
-function evaluar(mod){
+function evaluar(mod){ const r = evaluar0(mod); if (typeof pintarGuias === 'function') pintarGuias(mod); return r; }
+function evaluar0(mod){
   if (mod === 'lam') { const e = evalLam(), cal = e.teo != null && ok(e.rLM) && ok(e.rLT), hum = ok(e.hLM) && ok(e.hLT);
     resumenBarra(e.calEst === 'Fuera' || e.humEst === 'Fuera' ? 'fuera' : e.calEst === 'Dentro' || e.humEst === 'Dentro' ? 'ok' : '', !!claveActual() && (cal || hum)); return e; }
-  if (mod === 'hum') { const e = evalHum(); resumenBarra(e.estado, !!claveActual() && !!leerLocal('empalmador') && ok(e.lm) && ok(e.lt)); return e; }
-  if (mod === 'goma') { const e = evalGoma(); resumenBarra(e.estado, ok(e.t) && ok(e.v) && ok(e.g)); return e; }
+  if (mod === 'hum') { const e = evalHum(); resumenBarra(e.estado, !!claveActual() && !!$('humLote').value.trim() && !!leerLocal('empalmador') && ok(e.lm) && ok(e.lt)); return e; }
+  if (mod === 'goma') { const e = evalGoma(); resumenBarra(e.estado, !!segVal($('gTanque')) && ok(e.t) && ok(e.v) && ok(e.g)); return e; }
   if (mod === 'curv') { const e = evalCurv(); resumenBarra(e.estado, !!claveActual() && e.pct != null); return e; }
   if (mod === 'yodo') { const r = segVal(enVista('yodo', '[data-res]')); resumenBarra(r, !!claveActual() && !!FOTOS.yodo && !!r); return { r }; }
   if (mod === 'anom') { resumenBarra('', !!segVal($('aCat')) && !!$('aDesc').value.trim()); return {}; }
 }
 ['lamL1', 'lamL2', 'lamL3', 'lamRLM', 'lamRLT', 'lamHLM', 'lamHLT'].forEach(id => $(id).addEventListener('input', () => evaluar('lam')));
-['humLM', 'humMed', 'humLT'].forEach(id => $(id).addEventListener('input', () => evaluar('hum')));
+['humLote', 'humLM', 'humMed', 'humLT'].forEach(id => $(id).addEventListener('input', () => evaluar('hum')));
 ['gTemp', 'gVisc', 'gGel'].forEach(id => $(id).addEventListener('input', () => evaluar('goma')));
 $('aDesc').addEventListener('input', () => evaluar('anom'));
 ['cWF', 'cL'].forEach(id => $(id).addEventListener('input', () => { if (id === 'cL') guardarLocal('largoLamina', $('cL').value); evaluar('curv'); }));
@@ -1891,14 +2004,15 @@ const SAVE = {
   async hum(){
     if (!claveActual()) return pedirClave('hum');
     const e = evalHum(), emp = leerLocal('empalmador'), f = [];
-    if (!emp) f.push($('humEmp')); if (!ok(e.lm)) f.push(caja('humLM')); if (!ok(e.lt)) f.push(caja('humLT'));
+    const lote = $('humLote').value.trim().toUpperCase();
+    if (!lote) f.push(caja('humLote')); if (!emp) f.push($('humEmp')); if (!ok(e.lm)) f.push(caja('humLM')); if (!ok(e.lt)) f.push(caja('humLT'));
     if (f.length) return marcar(f), toast('Completa los campos marcados', 'amb');
     const mal = [['humLM', e.lm], ['humMed', e.me], ['humLT', e.lt]].filter(([, v]) => v != null && (isNaN(v) || v < 0 || v > 40)).map(x => caja(x[0]));
     if (mal.length) return marcar(mal), toast('La humedad debe estar entre 0 y 40 %', 'err');
-    const fields = { empalmador: SV(emp), hum_lm: DV(e.lm), hum_lt: DV(e.lt), dif_lm_lt: DV(e.dif) };
+    const fields = { lote: SV(lote), empalmador: SV(emp), hum_lm: DV(e.lm), hum_lt: DV(e.lt), dif_lm_lt: DV(e.dif) };
     if (ok(e.me)) fields.hum_medio = DV(e.me);
-    await guardarRegistro('hum', fields, { clave: claveActual(), estado: e.estado, resumen: 'Emp. ' + emp + ' · ' + fx(e.lm, 1) + (ok(e.me) ? ' / ' + fx(e.me, 1) : '') + ' / ' + fx(e.lt, 1) + ' %' });
-    ['humLM', 'humMed', 'humLT'].forEach(id => $(id).value = ''); evaluar('hum');
+    await guardarRegistro('hum', fields, { clave: claveActual(), estado: e.estado, resumen: 'Lote ' + lote + ' · Emp. ' + emp + ' · ' + fx(e.lm, 1) + (ok(e.me) ? ' / ' + fx(e.me, 1) : '') + ' / ' + fx(e.lt, 1) + ' %' });
+    ['humLote', 'humLM', 'humMed', 'humLT'].forEach(id => $(id).value = ''); evaluar('hum');
   },
   async curv(){
     if (!claveActual()) return pedirClave('curv');
@@ -1912,11 +2026,13 @@ const SAVE = {
   },
   async goma(){
     const e = evalGoma(), f = [];
+    const tq = segVal($('gTanque'));
+    if (!tq) f.push($('gTanque'));
     [['gTemp', e.t], ['gVisc', e.v], ['gGel', e.g]].forEach(([id, v]) => { if (!ok(v) || v < 0) f.push(caja(id)); });
-    if (f.length) return marcar(f), toast('Completa temperatura, viscosidad y punto gel', 'amb');
-    await guardarRegistro('goma', { temperatura: DV(e.t), viscosidad: DV(e.v), punto_gel: DV(e.g), obs: SV($('gLote').value.trim()) },
-      { estado: e.estado, resumen: fr(e.t) + ' °C · ' + fr(e.v) + ' s · gel ' + fr(e.g) + ' °C' });
-    ['gTemp', 'gVisc', 'gGel', 'gLote'].forEach(id => $(id).value = ''); evaluar('goma');
+    if (f.length) return marcar(f), toast(!tq ? 'Elige el tanque' : 'Completa temperatura, viscosidad y punto gel', 'amb');
+    await guardarRegistro('goma', { tanque: SV(tq), temperatura: DV(e.t), viscosidad: DV(e.v), punto_gel: DV(e.g) },
+      { estado: e.estado, resumen: tq + ' · ' + fr(e.t) + ' °C · ' + fr(e.v) + ' s · gel ' + fr(e.g) + ' °C' });
+    ['gTemp', 'gVisc', 'gGel'].forEach(id => $(id).value = ''); evaluar('goma');
   },
   async yodo(){
     if (!claveActual()) return pedirClave('yodo');
@@ -1943,9 +2059,9 @@ $('actSave').onclick = async () => { if (guardando || !SAVE[modActual]) return; 
 /* ---------- Historial de la base central (celular o PC) ---------- */
 const COLS = {
   lam:  [['Fecha', 'fecha'], ['Hora', 'hora'], ['Operador', 'operador'], ['Clave', 'clave'], ['Teórico mm', 'teorico', 'n'], ['Pérdida LM mm', 'perd_lm_mm', 'n'], ['Pérdida LT mm', 'perd_lt_mm', 'n'], ['Hum. LM %', 'hum_lm', 'n'], ['Hum. LT %', 'hum_lt', 'n'], ['Resultado', 'resultado']],
-  hum:  [['Fecha', 'fecha'], ['Operador', 'operador'], ['Clave', 'clave_carton'], ['Empalmador', 'empalmador'], ['Lado mando %', 'hum_lm', 'n'], ['Medio %', 'hum_medio', 'n'], ['Lado transmisión %', 'hum_lt', 'n'], ['Diferencia %', 'dif_lm_lt', 'n']],
+  hum:  [['Fecha', 'fecha'], ['Operador', 'operador'], ['Clave', 'clave_carton'], ['Lote', 'lote'], ['Empalmador', 'empalmador'], ['Lado mando %', 'hum_lm', 'n'], ['Medio %', 'hum_medio', 'n'], ['Lado transmisión %', 'hum_lt', 'n'], ['Diferencia %', 'dif_lm_lt', 'n']],
   curv: [['Fecha', 'fecha'], ['Operador', 'operador'], ['Clave', 'clave_carton'], ['WF', 'wf', 'n'], ['Largo mm', 'largo_mm', 'n'], ['Curvatura %', 'curvatura', 'n'], ['Sentido', 'sentido']],
-  goma: [['Fecha', 'fecha'], ['Operador', 'operador'], ['Temperatura °C', 'temperatura', 'n'], ['Viscosidad s', 'viscosidad', 'n'], ['Punto gel °C', 'punto_gel', 'n'], ['Batch / observación', 'obs', 'wrap']],
+  goma: [['Fecha', 'fecha'], ['Operador', 'operador'], ['Tanque', 'tanque'], ['Temperatura °C', 'temperatura', 'n'], ['Viscosidad s', 'viscosidad', 'n'], ['Punto gel °C', 'punto_gel', 'n']],
   yodo: [['Fecha', 'fecha'], ['Operador', 'operador'], ['Clave', 'clave_carton'], ['Resultado', 'resultado'], ['Observación', 'obs', 'wrap']],
   anom: [['Fecha', 'fecha'], ['Operador', 'operador'], ['Tipo', 'categoria'], ['Clave', 'clave_carton'], ['Qué pasó', 'descripcion', 'wrap']],
 };
@@ -2033,7 +2149,128 @@ $('admGuardar').onclick = async () => {
   finally { b.disabled = false; b.textContent = 'Guardar configuración'; }
 };
 
+/* ================= Guías gráficas: qué y dónde medir (se iluminan al tocar cada casilla) ================= */
+const ICO = {
+  lam:  '<svg viewBox="0 0 24 24"><path d="M3 6h18M3 18h18" stroke-width="2.2"/><path d="M3 12c1.5-4 3-4 4.5 0s3 4 4.5 0 3-4 4.5 0 3 4 4.5 0" stroke-width="1.8"/></svg>',
+  hum:  '<svg viewBox="0 0 24 24"><ellipse cx="6" cy="12" rx="3" ry="7" stroke-width="1.8"/><path d="M6 5h12M6 19h12" stroke-width="1.8"/><ellipse cx="18" cy="12" rx="3" ry="7" stroke-width="1.8"/><path d="M12 9.5c1.2 1.6 1.8 2.6 1.8 3.4a1.8 1.8 0 0 1-3.6 0c0-.8.6-1.8 1.8-3.4z" fill="currentColor" stroke="none"/></svg>',
+  curv: '<svg viewBox="0 0 24 24"><path d="M2 20h20" stroke-width="2"/><path d="M3 9c5 6 13 6 18 0" stroke-width="2.2"/><path d="M21 9v7M19.5 14.5 21 16l1.5-1.5" stroke-width="1.5"/></svg>',
+  goma: '<svg viewBox="0 0 24 24"><path d="M5 4h14l-2 16H7z" stroke-width="1.8"/><path d="M6 9h12" stroke-width="1.6"/><path d="M12 13c1.4 1.8 2 3 2 3.8a2 2 0 0 1-4 0c0-.8.6-2 2-3.8z" fill="currentColor" stroke="none"/></svg>',
+  yodo: '<svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3" stroke-width="1.8"/><path d="M7 15h10" stroke-width="1.6"/><circle cx="11" cy="18" r="1" fill="currentColor"/></svg>',
+  rec:  '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" stroke-width="1.8"/><path d="M8 9h8M8 13h5" stroke-width="1.8"/><circle cx="16.5" cy="16.5" r="3.5" fill="currentColor" stroke="none"/><path d="M16.5 14.8v2M16.5 18.2v.1" stroke="#fff" stroke-width="1.4"/></svg>',
+  anom: '<svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19z" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v5" stroke-width="2"/><circle cx="12" cy="17.2" r="1.1" fill="currentColor"/></svg>',
+  maq:  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" stroke-width="1.8"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke-width="1.8"/></svg>',
+  pap:  '<svg viewBox="0 0 24 24"><ellipse cx="7" cy="12" rx="3.5" ry="7.5" stroke-width="1.8"/><ellipse cx="7" cy="12" rx="1.2" ry="2.5" stroke-width="1.4"/><path d="M7 4.5h11a3.5 7.5 0 0 1 0 15H7" stroke-width="1.8"/></svg>',
+  gom2: '<svg viewBox="0 0 24 24"><path d="M12 3c3.5 4.6 5.5 8 5.5 10.5a5.5 5.5 0 0 1-11 0C6.5 11 8.5 7.6 12 3z" stroke-width="1.8"/></svg>',
+  cal:  '<svg viewBox="0 0 24 24"><path d="M3 5h18M3 19h18" stroke-width="2"/><path d="M3 12c1.5-3.5 3-3.5 4.5 0s3 3.5 4.5 0 3-3.5 4.5 0 3 3.5 4.5 0" stroke-width="1.6"/><path d="M22 6v12" stroke-width="1.2" stroke-dasharray="2 2"/></svg>',
+  seg:  '<svg viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6" stroke-width="2"/></svg>',
+  otr:  '<svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18.5" cy="12" r="1.8" fill="currentColor"/></svg>',
+  term: '<svg viewBox="0 0 24 24"><path d="M10 4a2 2 0 0 1 4 0v9.3a4 4 0 1 1-4 0z" stroke-width="1.8"/><path d="M12 9v6" stroke-width="2.4"/><circle cx="12" cy="17" r="1.8" fill="currentColor" stroke="none"/></svg>',
+  copa: '<svg viewBox="0 0 24 24"><path d="M5 3h14l-4 9h-6z" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 12v3" stroke-width="1.6"/><path d="M12 17.2c.9 1.1 1.3 1.9 1.3 2.4a1.3 1.3 0 0 1-2.6 0c0-.5.4-1.3 1.3-2.4z" fill="currentColor" stroke="none"/><circle cx="19" cy="18" r="3" stroke-width="1.4"/><path d="M19 16.4V18l1 .8" stroke-width="1.3"/></svg>',
+  gel:  '<svg viewBox="0 0 24 24"><path d="M6 4a2 2 0 0 1 4 0v9.3a4 4 0 1 1-4 0z" stroke-width="1.8"/><circle cx="8" cy="17" r="1.8" fill="currentColor" stroke="none"/><path d="M14 13c0-3 2-5 3.5-7 1.5 2 3.5 4 3.5 7a3.5 3.5 0 0 1-7 0z" fill="currentColor" stroke="none" opacity=".55"/></svg>',
+  mando: '<rect x="-7" y="-6" width="14" height="12" rx="2" class="ic"/><circle cx="-2.5" cy="-1.5" r="1.6" class="icf"/><circle cx="2.5" cy="-1.5" r="1.6" class="icf"/><path d="M-4 3h8" class="ic"/>',
+  trans: '<circle r="4.2" class="ic"/><circle r="1.4" class="icf"/><path d="M0-7v2.6M0 4.4V7M-7 0h2.6M4.4 0H7M-5 -5l1.8 1.8M3.2 3.2 5 5M-5 5l1.8-1.8M3.2-3.2 5-5" class="ic"/>',
+};
+const icono = (k, cls) => '<span class="ico ' + (cls || '') + '" aria-hidden="true">' + ICO[k] + '</span>';
+const hum1 = (v, d) => v == null || isNaN(v) ? '' : Number(v).toLocaleString('es-PE', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: false });
+
+// Íconos en el inicio, en las categorías de anormalidad, en la goma y en el sentido de curvatura
+function ponerIconos(){
+  document.querySelectorAll('.ctrls button').forEach(b => { if (!b.querySelector('.ico')) b.querySelector('.sq').insertAdjacentHTML('afterend', icono(b.dataset.mod)); });
+  const CAT = { 'Máquina / equipo': 'maq', 'Papel / bobina': 'pap', 'Goma': 'gom2', 'Calidad de lámina': 'cal', 'Seguridad': 'seg', 'Otro': 'otr' };
+  document.querySelectorAll('#aCat button').forEach(b => { if (!b.querySelector('.ico')) b.insertAdjacentHTML('afterbegin', icono(CAT[b.dataset.v] || 'otr')); });
+  [['gTemp', 'term'], ['gVisc', 'copa'], ['gGel', 'gel']].forEach(([id, k]) => { const l = document.querySelector('label[for="' + id + '"]'); if (l && !l.querySelector('.ico')) l.insertAdjacentHTML('afterbegin', icono(k, 'lab')); });
+  const S = { 'Hacia arriba': '<svg viewBox="0 0 40 18"><path d="M3 4c8 13 26 13 34 0" stroke-width="2.6"/></svg>', 'Hacia abajo': '<svg viewBox="0 0 40 18"><path d="M3 14c8-13 26-13 34 0" stroke-width="2.6"/></svg>' };
+  document.querySelectorAll('#cSent button').forEach(b => { if (!b.querySelector('.ico')) b.insertAdjacentHTML('afterbegin', '<span class="ico sent" aria-hidden="true">' + S[b.dataset.v] + '</span>'); });
+}
+
+/* ---------- Corte de la lámina: liners y ondas según la flauta de la clave ---------- */
+function svgCorte(fl, v){
+  const capas = fl.length === 2 ? [['l1', 'Liner 1'], ['o', fl[0]], ['l2', 'Liner 2'], ['o', fl[1]], ['l3', 'Liner 3']] : [['l1', 'Liner 1'], ['o', fl || 'C'], ['l3', 'Liner 3']];
+  const H = { B: 24, C: 32, E: 13 }, P = { B: 16, C: 20, E: 9 }, x0 = 58, x1 = 222;
+  let y = 12, s = '', marcas = '';
+  for (const [k, n] of capas){
+    if (k === 'o'){
+      const h = H[n], p = P[n]; let d = 'M' + x0 + ' ' + (y + h);
+      for (let x = x0; x < x1; x += p) d += ' C' + (x + p * .25) + ' ' + (y + h) + ' ' + (x + p * .25) + ' ' + y + ' ' + (x + p * .5) + ' ' + y + ' S' + (x + p * .75) + ' ' + (y + h) + ' ' + Math.min(x + p, x1) + ' ' + (y + h);
+      s += '<path d="' + d + '" class="onda" data-p="onda"/>';
+      marcas += '<text x="232" y="' + (y + h / 2 + 4) + '" class="tl">Onda ' + n + ' · ' + String(ALTURA_ONDA[n]).replace('.', ',') + ' mm</text>';
+      y += h;
+    } else {
+      s += '<rect x="' + x0 + '" y="' + y + '" width="' + (x1 - x0) + '" height="6" rx="1.5" class="liner" data-p="' + k + '"/>';
+      const val = v[k] != null && !isNaN(v[k]) ? ' · ' + hum1(v[k], 2) + ' mm' : '';
+      marcas += '<text x="232" y="' + (y + 6) + '" class="tl" data-p="' + k + '">' + n + val + '</text>';
+      y += 6;
+    }
+  }
+  const tot = y;
+  const cal = v.teo != null ? hum1(v.teo, 3) + ' mm' : 'Calibre';
+  s += '<g data-p="cal"><path d="M36 12V' + tot + 'M31 17l5-5 5 5M31 ' + (tot - 5) + 'l5 5 5-5" class="flecha"/><text x="24" y="' + ((12 + tot) / 2) + '" class="tl giro" transform="rotate(-90 24 ' + ((12 + tot) / 2) + ')">' + cal + '</text></g>';
+  return '<svg viewBox="0 0 340 ' + (tot + 14) + '" role="img" aria-label="Corte de la lámina: liners y ondas">' + s + marcas + '</svg>';
+}
+/* ---------- Lámina vista desde arriba: lado mando y lado transmisión ---------- */
+function svgPlanta(pre, v, claseLM, claseLT, que){
+  const val = (k, t, cls, y) => t != null ? '<text x="314" y="' + y + '" class="tv ' + (cls || '') + '" data-p="' + k + '" text-anchor="end">' + t + '</text>' : '';
+  return '<svg viewBox="0 0 340 138" role="img" aria-label="Lámina vista desde arriba con lado mando y lado transmisión">' +
+    '<rect x="26" y="34" width="288" height="66" rx="3" class="hoja"/>' +
+    '<path d="M60 67h220M272 61l8 6-8 6" class="avance"/><text x="170" y="62" class="tl" text-anchor="middle">avance de la máquina</text>' +
+    '<g data-p="' + pre + 'lm"><line x1="26" y1="34" x2="314" y2="34" class="borde"/><circle cx="170" cy="43" r="5" class="pto"/><g transform="translate(34 20)">' + ICO.mando + '</g><text x="46" y="24" class="tl">Lado mando</text></g>' +
+    '<g data-p="' + pre + 'lt"><line x1="26" y1="100" x2="314" y2="100" class="borde"/><circle cx="170" cy="91" r="5" class="pto"/><g transform="translate(34 116)">' + ICO.trans + '</g><text x="46" y="120" class="tl">Lado transmisión</text></g>' +
+    val(pre + 'lm', v.lm, claseLM, 24) + val(pre + 'lt', v.lt, claseLT, 120) +
+    '<text x="170" y="134" class="tl" text-anchor="middle">' + que + '</text></svg>';
+}
+/* ---------- Bobina: lado mando, medio y lado transmisión ---------- */
+function svgBobina(emp, v, cls){
+  const pto = (k, x, n) => '<g data-p="' + k + '"><line x1="' + x + '" y1="46" x2="' + x + '" y2="112" class="guiaL"/><circle cx="' + x + '" cy="80" r="6" class="pto"/>' +
+    '<text x="' + x + '" y="132" class="tl" text-anchor="middle">' + n + '</text>' + (v[k] != null && !isNaN(v[k]) ? '<text x="' + x + '" y="38" class="tv ' + (cls[k] || '') + '" text-anchor="middle">' + hum1(v[k], 1) + ' %</text>' : '') + '</g>';
+  return '<svg viewBox="0 0 340 142" role="img" aria-label="Bobina con puntos de medición">' +
+    '<path d="M62 46h216M62 114h216" class="bob"/><ellipse cx="278" cy="80" rx="15" ry="34" class="bob"/>' +
+    '<ellipse cx="62" cy="80" rx="15" ry="34" class="bobCara"/><ellipse cx="62" cy="80" rx="5" ry="11" class="bob"/>' +
+    pto('lm', 98, 'Lado mando') + pto('me', 170, 'Medio') + pto('lt', 242, 'Lado transm.') +
+    '<g transform="translate(22 80)">' + ICO.mando + '</g><g transform="translate(318 80)">' + ICO.trans + '</g>' +
+    (emp ? '<g><rect x="6" y="6" width="96" height="22" rx="11" class="tag"/><text x="54" y="21" class="tagT" text-anchor="middle">Empalmador ' + emp + '</text></g>' : '') + '</svg>';
+}
+/* ---------- Curvatura en el stacker ---------- */
+function svgCurv(sent, v){
+  const abajo = sent === 'Hacia abajo', curva = abajo ? 'M60 92C120 58 220 58 280 92' : 'M60 62C120 96 220 96 280 62';
+  const wfY = abajo ? 72 : 62;
+  return '<svg viewBox="0 0 340 140" role="img" aria-label="Lámina curvada en el stacker">' +
+    '<rect x="40" y="96" width="260" height="10" rx="2" class="mesa"/><text x="170" y="122" class="tl" text-anchor="middle">pila en el stacker</text>' +
+    '<path d="' + curva + '" class="lamC"/>' +
+    '<g data-p="l"><path d="M60 22h220M66 17l-6 5 6 5M274 17l6 5-6 5" class="flecha"/><text x="170" y="16" class="tl" text-anchor="middle">L · largo de lámina' + (v.l != null && !isNaN(v.l) ? ' = ' + v.l + ' mm' : '') + '</text></g>' +
+    '<g data-p="wf"><path d="M292 ' + wfY + 'V92" class="flecha"/><text x="300" y="' + ((wfY + 92) / 2 + 4) + '" class="tl">WF' + (v.wf != null && !isNaN(v.wf) ? ' ' + String(v.wf).replace('.', ',') : '') + '</text></g>' +
+    '<text x="170" y="138" class="tl" text-anchor="middle">' + (sent ? 'Curvatura ' + sent.toLowerCase() : 'Marca abajo si la curva es hacia arriba o hacia abajo') + '</text></svg>';
+}
+
+/* ---------- Pintar las guías y resaltar la parte de la casilla que se está llenando ---------- */
+let foco = '';
+function pintarGuias(mod){
+  if (mod === 'lam' && $('gLam')) {
+    const fl = flautaLam(), e = evalLam(), cs = c => c == null ? '' : c ? 'bad' : 'ok';
+    $('gLamCorte').innerHTML = svgCorte(fl, { l1: numIn('lamL1'), l2: numIn('lamL2'), l3: numIn('lamL3'), teo: e.teo });
+    const vCal = { lm: e.pLM != null ? 'Pérdida ' + hum1(e.pLM, 3) + ' mm' : null, lt: e.pLT != null ? 'Pérdida ' + hum1(e.pLT, 3) + ' mm' : null };
+    const P = CFG.lam_perd;
+    $('gLamCal').innerHTML = svgPlanta('c', vCal, P != null && e.pLM != null ? cs(e.pLM > P) : '', P != null && e.pLT != null ? cs(e.pLT > P) : '', 'Mide el calibre cerca de cada borde');
+    const vH = { lm: ok(e.hLM) ? hum1(e.hLM, 1) + ' %' : null, lt: ok(e.hLT) ? hum1(e.hLT, 1) + ' %' : null };
+    $('gLamHum').innerHTML = svgPlanta('h', vH, ok(e.hLM) ? cs(fuera(e.hLM, CFG.lam_hum_min, CFG.lam_hum_max)) : '', ok(e.hLT) ? cs(fuera(e.hLT, CFG.lam_hum_min, CFG.lam_hum_max)) : '', 'Mide la humedad cerca de cada borde');
+  }
+  if (mod === 'hum' && $('gHum')) {
+    const v = { lm: numIn('humLM'), me: numIn('humMed'), lt: numIn('humLT') }, c = {};
+    for (const k in v) { const x = fuera(v[k], CFG.hum_min, CFG.hum_max); c[k] = x == null ? '' : x ? 'bad' : 'ok'; }
+    $('gHum').innerHTML = svgBobina(leerLocal('empalmador'), v, c);
+  }
+  if (mod === 'curv' && $('gCurv')) $('gCurv').innerHTML = svgCurv(segVal($('cSent')), { wf: numIn('cWF'), l: numIn('cL') });
+  resaltar();
+}
+function resaltar(){
+  document.querySelectorAll('.guia [data-p]').forEach(el => el.classList.toggle('hl', !!foco && foco.split(' ').includes(el.dataset.p)));
+  document.querySelectorAll('.guia').forEach(g => g.classList.toggle('activa', !!foco && !!g.querySelector('[data-p].hl')));
+}
+const FOCO = { lamL1: 'l1', lamL2: 'l2', lamL3: 'l3', lamRLM: 'clm cal', lamRLT: 'clt cal', lamHLM: 'hlm', lamHLT: 'hlt', humLM: 'lm', humMed: 'me', humLT: 'lt', cWF: 'wf', cL: 'l' };
+document.addEventListener('focusin', e => { const id = e.target.id; if (FOCO[id]) { foco = FOCO[id]; resaltar(); } });
+document.addEventListener('focusout', e => { if (FOCO[e.target.id]) { foco = ''; setTimeout(resaltar, 0); } });
+
 /* ---------- Arranque ---------- */
+ponerIconos();
 function refrescar(){ pintarContexto(); if (MODS[modActual] && MODS[modActual].view && modActual !== 'cfg') evaluar(modActual); }
 const _operadorOnChange = $('operador').onchange;
 $('operador').addEventListener('change', pintarContexto);
