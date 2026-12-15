@@ -422,6 +422,15 @@
     #viewHome .ctrls li.ancho{grid-column:1 / -1}
     #viewHome .rolVacio{grid-column:2;margin:0}
   }
+  .admRow{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:18px}
+  .admRow .lnk.adm{margin:0}
+  #btnXls{color:var(--navy-2);font-weight:700}
+  @media (prefers-color-scheme: dark){ #btnXls{color:var(--sel)} }
+  .xlsMods{display:grid;gap:4px}
+  .xlsMods label{display:flex;align-items:center;gap:10px;min-height:44px;font:600 16px var(--fb);color:var(--ink);text-transform:none;letter-spacing:0;margin:0}
+  .xlsMods input{width:22px;height:22px;accent-color:var(--navy)}
+  #viewXls .btn{margin-top:12px}
+  @media (min-width:960px){ #viewXls:not(.hidden){display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start} #viewXls .blk{margin:0} #viewXls .blk:last-child{grid-column:1 / -1} #viewHome .admRow{grid-column:2;justify-content:flex-start} }
 </style>
 </head>
 <body>
@@ -478,7 +487,7 @@
     <li><button data-mod="rec"><span class="sq" data-sq="rec"></span><span class="tx"><b>Reclamo de bobina</b><small data-ult="rec"></small></span><span class="pend" data-pend="rec"></span></button></li>
     <li><button data-mod="anom"><span class="sq" data-sq="anom"></span><span class="tx"><b>Anormalidad en la línea</b><small data-ult="anom"></small></span><span class="pend" data-pend="anom"></span></button></li>
   </ul>
-  <button class="lnk adm" id="btnAdmin">Configuración del supervisor</button>
+  <div class="admRow"><button class="lnk adm hidden" id="btnXls">Descargar Excel</button><button class="lnk adm" id="btnAdmin">Configuración del supervisor</button></div>
 </main>
 
 <main id="viewLam" class="hidden mod" data-mod="lam">
@@ -605,6 +614,26 @@
     <img class="fotoPrev" alt="Foto de la anormalidad" data-fotoprev>
   </section>
   <section class="blk hist"><h2>En este celular</h2><div data-lista></div><button class="lnk" data-hist>Ver historial de la base central</button></section>
+</main>
+
+<main id="viewXls" class="hidden">
+  <section class="blk">
+    <h2>Rango de fechas</h2>
+    <div class="grid2">
+      <div class="in"><label for="xlsDesde">Desde</label><input type="date" id="xlsDesde"></div>
+      <div class="in"><label for="xlsHasta">Hasta</label><input type="date" id="xlsHasta"></div>
+    </div>
+    <div class="chips"><button type="button" data-rango="hoy">Hoy</button><button type="button" data-rango="7">Últimos 7 días</button><button type="button" data-rango="mes">Este mes</button></div>
+  </section>
+  <section class="blk">
+    <h2>Controles</h2>
+    <div class="xlsMods" id="xlsMods"></div>
+  </section>
+  <section class="blk">
+    <p class="nota" style="margin-top:0">Un solo Excel con una hoja por control y un resumen con los valores fuera de rango y los registros por operador. Los valores fuera de rango salen en rojo.</p>
+    <button class="btn primary" id="xlsBtn">Descargar Excel</button>
+    <p class="nota" id="xlsEst" role="status"></p>
+  </section>
 </main>
 
 <main id="viewCfg" class="hidden">
@@ -1597,6 +1626,7 @@ const MODS = {
   rec:  { view: null,       col: 'reclamos',       titulo: 'Reclamo de bobina', clave: false },
   anom: { view: 'viewAnom', col: 'anormalidades',  titulo: 'Anormalidad en la línea', boton: 'Registrar', clave: 'opcional' },
   cfg:  { view: 'viewCfg',  titulo: 'Configuración' },
+  xls:  { view: 'viewXls',  titulo: 'Descargar Excel' },
 };
 const SV = v => ({ stringValue: String(v == null ? '' : v) });
 const DV = v => ({ doubleValue: Number(v) });
@@ -1727,6 +1757,7 @@ function pintarRol(){
   // la clave en corrida solo hace falta si el rol tiene controles por clave
   const usaClave = mods.some(m => MODS[m] && MODS[m].clave === true);
   $('homeClave').closest('.tf').classList.toggle('hidden', !!r && !usaClave);
+  $('btnXls').classList.toggle('hidden', r !== 'sup');
   if (modActual === 'home') $('hSub').textContent = r ? ROLES[r].nombre : 'Controles del turno';
 }
 $('rolHome').onchange = () => { guardarLocal('rol', $('rolHome').value); pintarRol(); pintarInicio(); };
@@ -1734,15 +1765,17 @@ $('rolHome').onchange = () => { guardarLocal('rol', $('rolHome').value); pintarR
 /* ---------- Navegación: inicio ↔ pruebas (el botón atrás del celular vuelve al inicio) ---------- */
 let modActual = 'home';
 function irA(mod, desdeHistorial){
-  if (mod !== 'home' && mod !== 'cfg' && !modsDelRol().includes(mod)) mod = 'home';
-  if (mod !== 'home' && mod !== 'cfg' && !operadorActual()){
+  const panel = mod === 'cfg' || mod === 'xls';
+  if (mod === 'xls' && rolActual() !== 'sup') mod = 'home';
+  if (mod !== 'home' && !panel && !modsDelRol().includes(mod)) mod = 'home';
+  if (mod !== 'home' && !(mod === 'cfg' || mod === 'xls') && !operadorActual()){
     if (modActual !== 'home') irA('home', true);
     $('homeEstado').textContent = 'Primero elige tu nombre en Operador.'; $('opHome').focus(); return;
   }
   modActual = mod;
   document.querySelectorAll('main').forEach(m => m.classList.add('hidden'));
   document.querySelector('nav').classList.toggle('hidden', mod !== 'rec');
-  const enPrueba = mod !== 'home' && mod !== 'cfg';
+  const enPrueba = mod !== 'home' && mod !== 'cfg' && mod !== 'xls';
   $('btnHome').classList.toggle('hidden', mod === 'home');
   $('ctx').classList.toggle('hidden', !enPrueba || mod === 'rec');
   $('ctxClave').classList.toggle('hidden', !enPrueba || !MODS[mod].clave);
@@ -1758,7 +1791,7 @@ function irA(mod, desdeHistorial){
     if (mod === 'hum') pintarEmpHum();
     if (mod === 'goma') { const t = leerLocal('tanque'); $('gTanque').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === t)); }
     if (mod === 'lam') prepararLam();
-    if (mod !== 'cfg') { pintarLista(mod); evaluar(mod); }
+    if (mod !== 'cfg' && mod !== 'xls') { pintarLista(mod); evaluar(mod); }
   }
   window.scrollTo(0, 0);
   if (!desdeHistorial){ try { history.pushState({ mod }, '', mod === 'home' ? location.pathname + location.search : '#' + mod); } catch (e) {} }
@@ -1916,7 +1949,7 @@ async function sincCal(){
     }
   } catch (e) { falla = 'No se pudo leer lo guardado en el teléfono: ' + e; }
   finally { cOcupado = false; }
-  if (MODS[modActual] && MODS[modActual].view && modActual !== 'cfg') pintarLista(modActual);
+  if (MODS[modActual] && MODS[modActual].view && modActual !== 'cfg' && modActual !== 'xls') pintarLista(modActual);
   pintarInicio();
   return falla;
 }
@@ -2269,9 +2302,122 @@ const FOCO = { lamL1: 'l1', lamL2: 'l2', lamL3: 'l3', lamRLM: 'clm cal', lamRLT:
 document.addEventListener('focusin', e => { const id = e.target.id; if (FOCO[id]) { foco = FOCO[id]; resaltar(); } });
 document.addEventListener('focusout', e => { if (FOCO[e.target.id]) { foco = ''; setTimeout(resaltar, 0); } });
 
+/* ================= Descargar Excel: una hoja por control + resumen (solo rol Supervisor / Calidad) ================= */
+const EXP = {
+  lam:  { hoja: 'Calibre y humedad lámina', orden: 'recibido', cols: [['Operador', 'operador'], ['Clave', 'clave'], ['OP', 'op'], ['Flauta', 'flauta'], ['Pared', 'pared'], ['Liner 1 mm', 'l1', 3], ['Liner 2 mm', 'l2', 3], ['Liner 3 mm', 'l3', 3],
+    ['Teórico mm', 'teorico', 3], ['Real LM mm', 'real_lm', 2], ['Real LT mm', 'real_lt', 2], ['Pérdida LM mm', 'perd_lm_mm', 3], ['Pérdida LT mm', 'perd_lt_mm', 3], ['Calibre', 'cal_estado'],
+    ['Hum. LM %', 'hum_lm', 1], ['Hum. LT %', 'hum_lt', 1], ['Dif. humedad %', 'hum_dif', 2], ['Humedad', 'hum_estado'], ['Resultado', 'resultado'], ['Observación', 'obs']] },
+  hum:  { hoja: 'Humedad bobinas', cols: [['Operador', 'operador'], ['Clave', 'clave_carton'], ['Lote', 'lote'], ['Empalmador', 'empalmador'], ['Lado mando %', 'hum_lm', 1], ['Medio %', 'hum_medio', 1], ['Lado transmisión %', 'hum_lt', 1], ['Diferencia %', 'dif_lm_lt', 2], ['Estado', 'estado']] },
+  curv: { hoja: 'Curvatura', cols: [['Operador', 'operador'], ['Clave', 'clave_carton'], ['WF', 'wf', 1], ['Largo mm', 'largo_mm', 0], ['Curvatura %', 'curvatura', 2], ['Sentido', 'sentido'], ['Estado', 'estado']] },
+  goma: { hoja: 'Goma', cols: [['Operador', 'operador'], ['Tanque', 'tanque'], ['Temperatura °C', 'temperatura', 1], ['Viscosidad s', 'viscosidad', 0], ['Punto gel °C', 'punto_gel', 1], ['Estado', 'estado']] },
+  yodo: { hoja: 'Prueba de yodo', cols: [['Operador', 'operador'], ['Clave', 'clave_carton'], ['Resultado', 'resultado'], ['Observación', 'obs']] },
+  rec:  { hoja: 'Reclamos de bobinas', cols: [['Operador', 'operador'], ['Empalmador', 'empalmador'], ['N° de bobina', 'bobina'], ['Tipo', 'tipo_bobina'], ['Defecto', 'defecto']] },
+  anom: { hoja: 'Anormalidades', cols: [['Operador', 'operador'], ['Tipo', 'categoria'], ['Clave', 'clave_carton'], ['Qué pasó', 'descripcion']] },
+};
+let excelLib = null;
+function cargarExcelJS(){
+  if (window.ExcelJS) return Promise.resolve();
+  if (!excelLib) excelLib = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
+    s.onload = res; s.onerror = () => { excelLib = null; rej(new Error('No se pudo cargar el generador de Excel: revisa el internet.')); }; document.head.appendChild(s); });
+  return excelLib;
+}
+const diaLocal = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+async function bajarColeccion(mod, d1, d2, avance){
+  const e = EXP[mod], campos = e.cols.map(c => c[1]).concat(mod === 'lam' ? ['fecha', 'hora', 'recibido'] : ['fecha']);
+  const mask = [...new Set(campos)].map(c => 'mask.fieldPaths=' + c).join('&');
+  let filas = [], pag = '';
+  do {
+    const r = await fetch(DOCS + '/' + MODS[mod].col + '?pageSize=300&orderBy=' + encodeURIComponent((e.orden || 'fecha') + ' desc') + '&' + mask + (pag ? '&pageToken=' + encodeURIComponent(pag) : '') + '&key=' + FB.apiKey);
+    if (!r.ok) throw new Error(MODS[mod].titulo + ': la base respondió ' + r.status + (r.status === 403 ? ' (revisa las reglas de lectura)' : ''));
+    const j = await r.json(); let viejo = false;
+    for (const d of (j.documents || [])){
+      const f = d.fields || {}, o = { _id: d.name.split('/').pop() };
+      for (const c of campos) o[c] = valF(f[c]);
+      let cuando;
+      if (mod === 'lam') { const [y, m, dd] = String(o.fecha || '').split('-').map(Number), [h, mi] = String(o.hora || '0:0').split(':').map(Number); cuando = y ? new Date(y, m - 1, dd, h || 0, mi || 0) : (o.recibido ? new Date(o.recibido) : null); }
+      else cuando = o.fecha ? new Date(o.fecha) : null;
+      if (!cuando || isNaN(cuando)) continue;
+      const dia = diaLocal(cuando);
+      if (dia < d1) { viejo = true; continue; }
+      if (dia > d2) continue;
+      o._cuando = cuando; filas.push(o);
+    }
+    pag = viejo ? '' : (j.nextPageToken || '');
+    avance(MODS[mod].titulo + ': ' + filas.length + ' registros…');
+  } while (pag);
+  return filas;
+}
+function fueraDe(mod, o){
+  if (mod === 'lam') return o.resultado === 'Fuera';
+  if (mod === 'yodo') return o.resultado === 'NO OK';
+  if (mod === 'rec' || mod === 'anom') return null;
+  return o.estado === 'fuera' || o.estado === 'alerta';
+}
+async function descargarExcel(){
+  const d1 = $('xlsDesde').value, d2 = $('xlsHasta').value, est = t => { $('xlsEst').textContent = t; };
+  if (!d1 || !d2 || d1 > d2) return est('Elige un rango de fechas válido.');
+  const elegidos = [...document.querySelectorAll('#xlsMods input:checked')].map(i => i.value);
+  if (!elegidos.length) return est('Marca al menos un control.');
+  const b = $('xlsBtn'); b.disabled = true;
+  try {
+    est('Preparando…'); await cargarExcelJS();
+    const datos = {};
+    for (const mod of elegidos) datos[mod] = await bajarColeccion(mod, d1, d2, est);
+    est('Armando el Excel…');
+    const wb = new ExcelJS.Workbook(); wb.creator = 'Calidad CORR2'; wb.created = new Date();
+    const cab = ws => ws.getRow(1).eachCell(c => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0A2156' } }; c.alignment = { vertical: 'middle', wrapText: true }; });
+    const rojo = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8D7D5' } }, verde = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDDF1E3' } }, ambar = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFBE9C4' } };
+    // Resumen
+    const rs = wb.addWorksheet('Resumen', { views: [{ showGridLines: false }] });
+    rs.getCell('A1').value = 'Calidad CORR2 · ' + d1.split('-').reverse().join('/') + ' al ' + d2.split('-').reverse().join('/'); rs.getCell('A1').font = { bold: true, size: 14, color: { argb: 'FF0A2156' } };
+    rs.addRow([]); const h1 = rs.addRow(['Control', 'Registros', 'Fuera de rango', '% fuera']);
+    h1.eachCell(c => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0A2156' } }; });
+    for (const mod of elegidos){ const n = datos[mod].length, f = datos[mod].filter(o => fueraDe(mod, o)).length, aplica = !['rec', 'anom'].includes(mod);
+      const r = rs.addRow([MODS[mod].titulo, n, aplica ? f : '—', aplica && n ? f / n : '—']); r.getCell(4).numFmt = '0.0%'; if (aplica && f) r.getCell(3).fill = rojo; }
+    rs.addRow([]); rs.addRow([]);
+    const ops = [...new Set(elegidos.flatMap(m => datos[m].map(o => o.operador || '(sin operador)')))].sort((a, b) => a.localeCompare(b, 'es'));
+    const t2 = rs.addRow(['Registros por operador'].concat(elegidos.map(m => MODS[m].titulo)).concat(['Total']));
+    t2.eachCell(c => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0A2156' } }; c.alignment = { wrapText: true, vertical: 'middle' }; }); t2.height = 32;
+    for (const op of ops){ const vals = elegidos.map(m => datos[m].filter(o => (o.operador || '(sin operador)') === op).length); rs.addRow([op].concat(vals).concat([vals.reduce((a, b) => a + b, 0)])); }
+    rs.columns.forEach((c, i) => { c.width = i === 0 ? 30 : 16; });
+    // Una hoja por control
+    for (const mod of elegidos){
+      const e = EXP[mod], ws = wb.addWorksheet(e.hoja.slice(0, 31), { views: [{ state: 'frozen', ySplit: 1 }] });
+      ws.columns = [{ header: 'Fecha', key: '_f', width: 12, style: { numFmt: 'dd/mm/yyyy' } }, { header: 'Hora', key: '_h', width: 8, style: { numFmt: 'hh:mm' } }]
+        .concat(e.cols.map(c => ({ header: c[0], key: c[1], width: Math.max(11, c[0].length + 3, ['descripcion', 'obs'].includes(c[1]) ? 46 : 0), style: c[2] != null ? { numFmt: c[2] ? '0.' + '0'.repeat(c[2]) : '0' } : {} })));
+      cab(ws); ws.getRow(1).height = 30;
+      const filas = datos[mod].slice().sort((a, b) => a._cuando - b._cuando);
+      for (const o of filas){
+        const d = o._cuando, row = { _f: new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), _h: (d.getHours() * 60 + d.getMinutes()) / 1440 };
+        for (const c of e.cols) row[c[1]] = o[c[1]] === '' ? null : c[1] === 'empalmador' ? Number(o[c[1]]) || o[c[1]] : c[1] === 'estado' ? ({ ok: 'Dentro', fuera: 'Fuera', alerta: 'Alerta' }[o[c[1]]] || o[c[1]]) : o[c[1]];
+        const r = ws.addRow(row);
+        e.cols.forEach((c, i) => { const cl = claseCelda(mod, c[1], o[c[1]]), cell = r.getCell(i + 3);
+          if (cl === 'bad' || /^(Fuera|fuera|NO OK)$/.test(o[c[1]])) cell.fill = rojo; else if (cl === 'amb' || o[c[1]] === 'alerta') cell.fill = ambar; else if (cl === 'ok' && ['resultado', 'cal_estado', 'hum_estado'].includes(c[1])) cell.fill = verde;
+          if (['descripcion', 'obs'].includes(c[1])) cell.alignment = { wrapText: true, vertical: 'top' }; });
+      }
+      ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: e.cols.length + 2 } };
+      if (!filas.length) ws.addRow({ _f: null, operador: 'Sin registros en este rango' });
+    }
+    const blob = new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    descargar(blob, 'Calidad_CORR2_' + d1 + '_a_' + d2 + '.xlsx');
+    est('Listo: ' + elegidos.reduce((s, m) => s + datos[m].length, 0) + ' registros en el Excel.');
+  } catch (e) { est('No se pudo generar el Excel: ' + (e.message || e)); }
+  finally { b.disabled = false; }
+}
+(function prepararXls(){
+  const hoy = new Date(), hace = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+  $('xlsDesde').value = diaLocal(hace); $('xlsHasta').value = diaLocal(hoy);
+  $('xlsMods').innerHTML = ['lam', 'hum', 'curv', 'goma', 'yodo', 'rec', 'anom'].map(m => '<label><input type="checkbox" value="' + m + '" checked> ' + MODS[m].titulo + '</label>').join('');
+  $('xlsBtn').onclick = descargarExcel;
+  $('btnXls').onclick = () => irA('xls');
+  document.querySelectorAll('[data-rango]').forEach(b => b.onclick = () => { const h = new Date(), d = new Date(h);
+    if (b.dataset.rango === 'hoy') {} else if (b.dataset.rango === '7') d.setDate(h.getDate() - 6); else d.setDate(1);
+    $('xlsDesde').value = diaLocal(d); $('xlsHasta').value = diaLocal(h); });
+})();
+
 /* ---------- Arranque ---------- */
 ponerIconos();
-function refrescar(){ pintarContexto(); if (MODS[modActual] && MODS[modActual].view && modActual !== 'cfg') evaluar(modActual); }
+function refrescar(){ pintarContexto(); if (MODS[modActual] && MODS[modActual].view && modActual !== 'cfg' && modActual !== 'xls') evaluar(modActual); }
 const _operadorOnChange = $('operador').onchange;
 $('operador').addEventListener('change', pintarContexto);
 cargarConfig();
@@ -2279,7 +2425,7 @@ window.addEventListener('online', () => sincCal());
 setInterval(() => { sincCal(); if (modActual === 'home') pintarInicio(); }, 60000);
 setTimeout(() => sincCal(), 1500);
 { const ini = (location.hash || '').slice(1); try { history.replaceState({ mod: 'home' }, '', location.pathname + location.search); } catch (e) {}
-  irA('home', true); if (MODS[ini] && ini !== 'cfg') irA(ini); }
+  irA('home', true); if (MODS[ini] && ini !== 'cfg' && ini !== 'xls') irA(ini); }
 
 window.__back = () => {
   if ($('crop').classList.contains('on')){ closeCrop(); return true; }
